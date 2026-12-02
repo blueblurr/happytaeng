@@ -111,12 +111,22 @@ function parse(raw){
     return {nick:b.nick,text:c,sec:findSec(c)};
   });
 }
-var lastStat={n:0,bad:0};
+var lastStat={n:0,bad:0,latest:""};
+function latestTime(raw){
+  let best=null,lab="";
+  raw.split("\n").forEach(s=>{
+    const m=s.trim().match(/^(?:\uc218\uc815\ub428)?(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})(?::\d{2})?\s*(?:\uc0ad\uc81c)?$/);
+    if(!m)return;
+    const mo=+m[1],k=((mo<7?mo+12:mo)*100+ +m[2])*10000+ +m[3]*100+ +m[4];
+    if(best===null||k>best){best=k;lab=m[1]+"."+m[2]+" "+m[3]+":"+m[4]}
+  });
+  return lab;
+}
 function render(){
   for(const k in S)S[k].dg.innerHTML="";
   const by={},bad=[],rows=parse(inp.value);
   rows.forEach(r=>{if(r.sec)(by[r.sec]=by[r.sec]||[]).push(r.nick);else bad.push(r)});
-  lastStat={n:rows.length-bad.length,bad:bad.length};
+  lastStat={n:rows.length-bad.length,bad:bad.length,latest:latestTime(inp.value)};
   info.textContent=rows.length+"명 인식 · 구역 확인 필요 "+bad.length+"명"+(bad.length?" → "+bad.map(r=>r.nick+" ("+r.text+")").join(", "):"");
   for(const id in by){
     const s=S[id],list=by[id],n=list.length;
@@ -158,7 +168,7 @@ function csvText(t){
 const NAMES={"1":"첫콘","2":"중콘"},ST={},LAST={t:""};
 function showStatus(){
   const parts=[];
-  if(LAST.t)parts.push(LAST.t+" 기준");
+  if(lastStat.latest)parts.push(lastStat.latest+" 댓글까지");
   parts.push(NAMES[day]+" "+lastStat.n+"명 반영");
   const s=ST[day];
   if(s=="fail")parts.push("시트를 불러오지 못해 저장된 데이터를 보여주고 있어요");
