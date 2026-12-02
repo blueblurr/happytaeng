@@ -111,7 +111,13 @@ function parse(raw){
     return {nick:b.nick,text:c,sec:findSec(c)};
   });
 }
-var lastStat={n:0,bad:0,latest:""};
+var lastStat={n:0,bad:0,latest:""},lastRows=[],dbgEl=null;
+function drawDbg(){
+  if(!dbgEl)return;
+  dbgEl.innerHTML="";
+  const hd=document.createElement("div");hd.textContent="\ud655\uc778\uc6a9 \ubaa9\ub85d (\uc804\uccb4 "+lastRows.length+"\uac74)";hd.style.fontWeight="700";dbgEl.appendChild(hd);
+  lastRows.forEach((r,i)=>{const d=document.createElement("div");d.textContent=(i+1)+". "+r.nick+" \u2192 "+(r.sec||"\u274c")+"  |  "+r.text;dbgEl.appendChild(d)});
+}
 function latestTime(raw){
   let best=null,lab="";
   raw.split("\n").forEach(s=>{
@@ -126,6 +132,7 @@ function render(){
   for(const k in S)S[k].dg.innerHTML="";
   const by={},bad=[],rows=parse(inp.value);
   rows.forEach(r=>{if(r.sec)(by[r.sec]=by[r.sec]||[]).push(r.nick);else bad.push(r)});
+  lastRows=rows;
   lastStat={n:rows.length-bad.length,bad:bad.length,latest:latestTime(inp.value)};
   info.textContent=rows.length+"명 인식 · 구역 확인 필요 "+bad.length+"명"+(bad.length?" → "+bad.map(r=>r.nick+" ("+r.text+")").join(", "):"");
   for(const id in by){
@@ -148,7 +155,7 @@ function render(){
 }
 document.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{
   texts[day]=inp.value;day=b.dataset.d;inp.value=texts[day];
-  document.querySelectorAll("button[data-d]").forEach(x=>x.classList.toggle("on",x==b));tip.style.display="none";render();if(typeof showStatus=="function")showStatus()});
+  document.querySelectorAll("button[data-d]").forEach(x=>x.classList.toggle("on",x==b));tip.style.display="none";render();if(typeof showStatus=="function"){showStatus();drawDbg()}});
 document.getElementById("inp").addEventListener("input",render);
 render();
 
@@ -165,6 +172,11 @@ function csvText(t){
   if(cur||row.length){row.push(cur);rows.push(row)}
   return rows.map(r=>r.filter(x=>x!=="").join(" ")).join("\n");
 }
+if(typeof location!="undefined"&&/[?&]debug/.test(location.search)){
+  dbgEl=document.createElement("div");
+  dbgEl.style.cssText="margin-top:16px;font:12px/1.6 monospace;white-space:pre-wrap;word-break:break-all;opacity:.85";
+  document.body.appendChild(dbgEl);
+}
 const NAMES={"1":"첫콘","2":"중콘"},ST={},LAST={t:""};
 function showStatus(){
   const parts=[];
@@ -179,7 +191,7 @@ async function load(){
   for(const d in SHEETS){if(!SHEETS[d])continue;
     try{const r=await fetch(SHEETS[d],{cache:"no-store"});if(!r.ok)throw 0;const t=csvText(await r.text());texts[d]=t;ST[d]=t.trim()?"ok":"empty"}catch(e){ST[d]="fail"}}
   LAST.t=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
-  inp.value=texts[day];render();showStatus();
+  inp.value=texts[day];render();showStatus();drawDbg();
 }
 load();setInterval(load,300000);
 </script></body></html>
