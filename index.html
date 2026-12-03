@@ -7,7 +7,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ececec;--card:#232528;--bd:#3a3d41}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:16px;max-width:760px;margin-inline:auto}
-h1{font-size:18px;margin:0 0 12px}
+h1{font-size:22px;margin:0 0 12px;text-align:center}
 svg{width:100%;height:auto;display:block;border-radius:12px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:8px;font-size:14px;cursor:pointer}
@@ -15,7 +15,7 @@ button.on{background:#e8566e;color:#fff;border-color:#e8566e}
 textarea{width:100%;box-sizing:border-box;min-height:110px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:14px/1.5 inherit}
 .sec{fill:#fff;stroke:none}.sec.t{fill:#8fdde0}.sec.g{fill:#7a8c93}
 .lbl{font-size:15px;fill:#4a4f55;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.dot{fill:#d4bcf9;stroke:#8458cc;stroke-width:1.2}
+.dot{fill:#9a5ce6;stroke:#4f2490;stroke-width:1.2}
 .nm{font-size:6.5px;fill:#1e2a78;pointer-events:none}
 #tip{position:fixed;background:#000c;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;pointer-events:none;display:none}
 .hint{font-size:13px;opacity:.7;margin:6px 0}
@@ -138,7 +138,7 @@ function render(){
   info.textContent=rows.length+"명 인식 · 구역 확인 필요 "+bad.length+"명"+(bad.length?" → "+bad.map(r=>r.nick+" ("+r.text+")").join(", "):"");
   for(const id in by){
     const s=S[id],list=by[id],n=list.length;
-    const sp=7.5,rad=3,cols=Math.min(n,Math.max(1,Math.ceil(Math.sqrt(n*(s.w-6)/(s.h-6))))),rows=Math.ceil(n/cols);
+    const sp=8,rad=3.2,cols=Math.min(n,Math.max(1,Math.ceil(Math.sqrt(n*(s.w-6)/(s.h-6))))),rows=Math.ceil(n/cols);
     list.forEach((nick,i)=>{
       const inRow=Math.floor(i/cols)==rows-1?n-(rows-1)*cols:cols,x=((i%cols)-(inRow-1)/2)*sp,y=(Math.floor(i/cols)-(rows-1)/2)*sp;
       el("circle",{cx:x,cy:y,r:rad,class:"dot","stroke-width":Math.min(1.2,rad/3)},s.dg);
@@ -179,7 +179,10 @@ if(typeof location!="undefined"&&/[?&]debug/.test(location.search)){
   document.body.appendChild(dbgEl);
 }
 const NAMES={"1":"첫콘","2":"중콘"},ST={},LAST={t:""};
+const CORNER={"1":"1/15 첫콘","2":"1/16 중콘"};
+const cornerEl=el("text",{x:14,y:30,"font-size":19,"font-weight":800,"font-family":"-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fill:"#17323f","pointer-events":"none"});
 function showStatus(){
+  cornerEl.textContent=CORNER[day]||"";
   const parts=[];
   if(lastStat.latest)parts.push(lastStat.latest+" 댓글까지");
   parts.push(NAMES[day]+" "+lastStat.n+"명 반영");
