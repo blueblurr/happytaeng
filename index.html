@@ -11,7 +11,7 @@ h1{font-size:22px;margin:0 0 12px;text-align:center}
 svg{width:100%;height:auto;display:block;border-radius:12px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:8px;font-size:14px;cursor:pointer}
-button.on{background:#e8566e;color:#fff;border-color:#e8566e}
+button.on{background:#6fb1c9;color:#10303d;border-color:#6fb1c9;font-weight:700}
 textarea{width:100%;box-sizing:border-box;min-height:110px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:14px/1.5 inherit}
 .sec{fill:#fff;stroke:none}.sec.t{fill:#8fdde0}.sec.g{fill:#7a8c93}
 .lbl{font-size:15px;fill:#4a4f55;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -174,12 +174,12 @@ function render(){
   for(const id in by){
     const list=by[id],n=list.length,L=SEATS[id];
     if(!L)continue;
-    const pts=L.find(a=>a.length>=n)||L[L.length-1],rad=3.45;
+    const pts=L.find(a=>a.length>=n)||L[L.length-1],rad=3.75;
     list.forEach((nick,i)=>{
       let p=pts[i%pts.length];const w=Math.floor(i/pts.length);
       const x=p[0]+w*2.5,y=p[1]+w*2.5;
       el("circle",{cx:x,cy:y,r:rad,class:"dot"},dotLayer);
-      const d=el("circle",{cx:x,cy:y,r:4.2,fill:"transparent"},dotLayer);
+      const d=el("circle",{cx:x,cy:y,r:4.6,fill:"transparent"},dotLayer);
       d.style.cursor="pointer";
       d.addEventListener("mouseenter",e=>{tip.textContent=nick;tip.style.display="block"});
       d.addEventListener("mousemove",e=>{tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY+12+"px"});
@@ -218,7 +218,7 @@ if(typeof location!="undefined"&&/[?&]debug/.test(location.search)){
 }
 const NAMES={"1":"첫콘","2":"중콘"},ST={},LAST={t:""};
 const CORNER={"1":"1/15 첫콘","2":"1/16 중콘"};
-const cornerEl=el("text",{x:14,y:30,"font-size":19,"font-weight":800,"font-family":"-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fill:"#17323f","pointer-events":"none"});
+const cornerEl=el("text",{x:14,y:33,"font-size":23,"font-weight":800,"font-family":"-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fill:"#17323f","pointer-events":"none"});
 function showStatus(){
   cornerEl.textContent=CORNER[day]||"";
   const parts=[];
